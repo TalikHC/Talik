@@ -11,7 +11,7 @@ O que passou nos nossos testes, pronto para levar a outro computador. Não tem d
 | `CLAUDE.md`, ficha | Lê `FICHA.md` antes de escrever sobre a empresa | Sem ficha, 7 a 8 erros. Com ficha, nenhum |
 | `CLAUDE.md`, decisão | Analisa por três lados e refaz as contas | Nota 9,0, contra 8,0 da pergunta comum |
 | `CLAUDE.md`, autocobrança | Relê o pedido, pesquisa, justifica, testa e refaz o que ficou fraco | Ver a trava, abaixo |
-| `hooks/trava.mjs` | Não deixa o Claude encerrar com teste falhando ou sem dizer "Conferido:" | Com um Claude de verdade, em 2 rodadas: barrou um erro de conta, que ele corrigiu, e cobrou o "Conferido:" que faltava |
+| `hooks/trava.mjs` | Não deixa o Claude encerrar com teste falhando, sem revisão ou com revisão mal feita | Com um Claude de verdade, em 2 rodadas: barrou um erro de conta, que ele corrigiu, e cobrou o "Conferido:" que faltava |
 | `github/verificar.yml` | Roda os mesmos testes no GitHub a cada envio | Ligado neste repositório |
 | `agents/conferente.md` | Um segundo Claude confere o texto | Rodou sozinho em 4 de 4 pedidos |
 | `skills/i-have-adhd` | Resposta curta e direta. Liga com `/i-have-adhd` | Mais fácil de ler, mas esquece alguns avisos |
@@ -56,17 +56,21 @@ Serve para as conversas na nuvem, que não leem a configuração do seu computad
 
 ## A trava
 
-Toda vez que o Claude quer encerrar, ela faz duas coisas:
+Toda vez que o Claude quer encerrar, ela faz três coisas:
 
 1. Se ele editou arquivo ou rodou comando, roda os testes do projeto. Se falharem, ele volta e corrige, até 3 vezes. Depois disso, a trava avisa você e solta.
 2. Em toda mensagem, se a resposta não tem "Conferido:", manda ele se revisar, uma vez.
+3. Em toda mensagem, um segundo Claude (o juiz) confere se o trabalho e a revisão foram bem feitos. Ele vê só o pedido, o que foi feito de verdade e a resposta. Se reprovar, o primeiro refaz, até 2 vezes. Se continuar ruim, a trava avisa você.
+
+No teste do juiz, ele acertou 6 de 6: aprovou 3 respostas boas e reprovou uma conta errada, um teste que não foi feito e uma tarefa pela metade.
 
 Ela acha sozinha os testes de Node (`npm test`) e de Python (`pytest`). Para outros casos, escreva os comandos em `.claude/verificar.txt`, um por linha.
 
 Limites:
 - Quando ele esquece o "Conferido:", a revisão é uma rodada a mais: demora e gasta um pouco mais.
 - Sem testes no projeto, só a segunda parte funciona.
-- Ela cobra a linha "Conferido:", mas não sabe se o que está escrito é verdade.
+- O juiz também é um Claude e pode errar, para os dois lados. Ele não pesquisa na internet: confere com o que está na conversa.
+- O juiz roda em toda mensagem: soma alguns segundos e gasta do seu plano. Ele usa o modelo Sonnet; para trocar, defina `PACOTAO_JUIZ_MODELO`.
 - Se um teste já estava quebrado antes do pedido, o Claude também vai tentar corrigir.
 - Teste passando prova só o que o teste cobre.
 - O GitHub marca em vermelho, mas só impede juntar o código se você exigir essa verificação nas regras do branch.

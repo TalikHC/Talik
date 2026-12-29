@@ -31,6 +31,7 @@ Vá fundo sem o dono pedir. Vale para toda mensagem e toda tarefa, pequena ou gr
 4. Prove: teste e mostre o resultado.
 5. Refaça o que estiver fraco antes de entregar, em vez de só avisar.
 Termine toda resposta com "Conferido: ", o que foi testado ou conferido, o resultado e o ponto mais fraco. Se não deu para testar, escreva "Não conferido: " e como o dono pode conferir. Nunca diga que testou o que não testou.
+Um revisor independente julga cada resposta. Se ele reprovar, faça o trabalho que faltou, não só mude o texto; se ele estiver errado, mostre a prova.
 Se a trava devolver um teste falhando, corrija a causa. Nunca apague, pule ou afrouxe o teste para passar.
 
 ## Decisão que envolve dinheiro

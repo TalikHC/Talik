@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -18,11 +18,22 @@ function projeto(verificacao) {
   return pasta;
 }
 
-function rodar(pasta, ferramentas, extra = {}) {
+// Finge ser o segundo Claude: guarda o que recebeu e devolve o veredito escolhido.
+const BOM = JSON.stringify({ aprovado: true, motivo: 'tudo certo' });
+const RUIM = JSON.stringify({ aprovado: false, motivo: 'faltou testar', problemas: ['nao testou o preco'] });
+function claudeFalso(pasta, veredito) {
+  const falso = join(pasta, 'claude-falso');
+  writeFileSync(falso, `#!/usr/bin/env node
+require('fs').writeFileSync(${JSON.stringify(join(pasta, 'recebido'))}, require('fs').readFileSync(0));
+console.log(${JSON.stringify(veredito)});`, { mode: 0o755 });
+  return falso;
+}
+
+function rodar(pasta, ferramentas, extra = {}, veredito = BOM) {
   const transcript = join(pasta, 'transcript.jsonl');
   const linhas = [
     { type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Edit' }] } }, // turno anterior
-    { type: 'user', message: { content: 'faz isso' } },
+    { type: 'user', message: { content: 'faz isso aqui' } },
     ...ferramentas.flatMap((name) => [
       { type: 'assistant', message: { content: [{ type: 'tool_use', name }] } },
       { type: 'user', message: { content: [{ type: 'tool_result' }] } },
@@ -30,8 +41,9 @@ function rodar(pasta, ferramentas, extra = {}) {
   ];
   writeFileSync(transcript, linhas.map((l) => JSON.stringify(l)).join('\n'));
   const entrada = { session_id: pasta.replace(/\W/g, ''), cwd: pasta, transcript_path: transcript, last_assistant_message: 'pronto', ...extra };
+  const { PACOTAO_JUIZ: _, ...ambiente } = process.env;
   const r = spawnSync(process.execPath, [arquivo('trava.mjs')], {
-    input: JSON.stringify(entrada), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: pasta },
+    input: JSON.stringify(entrada), encoding: 'utf8', env: { ...ambiente, CLAUDE_PROJECT_DIR: pasta, CLAUDE_CODE_EXECPATH: claudeFalso(pasta, veredito) },
   });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout ? JSON.parse(r.stdout) : null;
@@ -43,7 +55,7 @@ const FALHA = 'node -e "console.log(\'quebrou aqui\'); process.exit(1)"';
 test('toda mensagem e cobrada, ate conversa simples, sem rodar os testes', () => {
   const p = projeto(FALHA);
   assert.match(rodar(p, []).reason, /autocobranca/);
-  assert.equal(rodar(p, [], { last_assistant_message: 'Oi! Conferido: nada a testar' }), null);
+  assert.match(rodar(p, [], { last_assistant_message: 'Oi! Conferido: nada a testar' }).systemMessage, /aprovada/);
 });
 
 test('teste falhando bloqueia e mostra o erro', () => {
@@ -66,13 +78,41 @@ test('desiste depois de 3 tentativas e avisa a pessoa', () => {
 test('trabalho sem "Conferido:" pede revisao uma vez so', () => {
   const p = projeto(PASSA);
   assert.match(rodar(p, ['Edit']).reason, /autocobranca/);
-  assert.equal(rodar(p, ['Edit'], { stop_hook_active: true }), null);
+  assert.match(rodar(p, ['Edit'], { stop_hook_active: true }).systemMessage, /aprovada/);
 });
 
 test('aceita Conferido, com ou sem negrito, e Nao conferido', () => {
   for (const m of ['Conferido: ok', '**Conferido:** ok', '**Conferido**: ok', 'Não conferido: sem acesso']) {
-    assert.equal(rodar(projeto(PASSA), ['Edit'], { last_assistant_message: m }), null, m);
+    assert.equal(rodar(projeto(PASSA), ['Edit'], { last_assistant_message: m }).decision, undefined, m);
   }
+});
+
+test('juiz reprova, manda refazer 2 vezes e depois avisa a pessoa', () => {
+  const p = projeto(PASSA);
+  const m = { last_assistant_message: 'Conferido: ok' };
+  assert.match(rodar(p, ['Edit'], m, RUIM).reason, /nao testou o preco/);
+  assert.equal(rodar(p, ['Edit'], { ...m, stop_hook_active: true }, RUIM).decision, 'block');
+  const r = rodar(p, ['Edit'], { ...m, stop_hook_active: true }, RUIM);
+  assert.equal(r.decision, undefined);
+  assert.match(r.systemMessage, /REPROVADA/);
+});
+
+test('juiz recebe o pedido, as acoes e a resposta deste turno', () => {
+  const p = projeto(PASSA);
+  rodar(p, ['Bash'], { last_assistant_message: 'Conferido: minha prova' });
+  const recebido = readFileSync(join(p, 'recebido'), 'utf8');
+  for (const parte of ['faz isso aqui', 'ACAO Bash', 'minha prova']) assert.ok(recebido.includes(parte), parte);
+  assert.ok(!recebido.includes('ACAO Edit')); // era do turno anterior
+});
+
+test('juiz que nao responde direito avisa, nunca finge aprovacao', () => {
+  const r = rodar(projeto(PASSA), ['Edit'], { last_assistant_message: 'Conferido: ok' }, 'sei la');
+  assert.match(r.systemMessage, /NAO avaliou/);
+});
+
+test('dentro do juiz a trava nao roda de novo', () => {
+  const r = spawnSync(process.execPath, [arquivo('trava.mjs')], { input: '{}', encoding: 'utf8', env: { ...process.env, PACOTAO_JUIZ: '1' } });
+  assert.equal(r.stdout, '');
 });
 
 test('espera os agentes em segundo plano', () =>

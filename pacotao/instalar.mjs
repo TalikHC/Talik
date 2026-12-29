@@ -69,7 +69,7 @@ if (opcoes.includes('--remover')) {
     if (conflito) sair(`${conflito} ja existe. Nada foi alterado; renomeie e rode de novo.`);
   }
   mkdirSync(pasta, { recursive: true });
-  for (const nome of ['trava.mjs', 'verificar.mjs']) copyFileSync(join(aqui, 'hooks', nome), join(pasta, nome));
+  for (const nome of ['trava.mjs', 'juiz.mjs', 'verificar.mjs']) copyFileSync(join(aqui, 'hooks', nome), join(pasta, nome));
   copyFileSync(join(aqui, 'CLAUDE.md'), join(pasta, 'CLAUDE.md'));
   for (const extra of EXTRAS) cpSync(join(aqui, ...extra), join(claude, ...extra), { recursive: true });
 

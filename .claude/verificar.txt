@@ -3,3 +3,4 @@ node --test
 node --check ecc-leve/instalar.mjs
 node --check ecc-leve/ecc-hook.mjs
 node --check pacotao/instalar.mjs
+node --check pacotao/hooks/juiz.mjs
