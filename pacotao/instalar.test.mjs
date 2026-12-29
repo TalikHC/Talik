@@ -18,7 +18,7 @@ test('instala do zero e a trava instalada funciona', () => {
   assert.equal(ler(dir, 'CLAUDE.md'), '@pacotao/CLAUDE.md\n');
   assert.ok(existsSync(join(dir, 'agents', 'conferente.md')));
   assert.ok(existsSync(join(dir, 'skills', 'i-have-adhd', 'SKILL.md')));
-  for (const s of ['grill-me', 'impeccable']) for (const f of ['SKILL.md', 'guide.md', 'LICENSE']) assert.ok(existsSync(join(dir, 'skills', s, f)), `${s}/${f}`);
+  for (const s of ['grill-me', 'impeccable', 'whatsapp-clientes']) for (const f of ['SKILL.md', 'guide.md', 'LICENSE']) assert.ok(existsSync(join(dir, 'skills', s, f)), `${s}/${f}`);
   assert.match(ler(dir, 'TRAVAS.md'), /quer que eu pare/);
   const lembrar = JSON.parse(ler(dir, 'settings.json')).hooks.UserPromptSubmit[0].hooks[0];
   const l = spawnSync(lembrar.command, lembrar.args, { input: JSON.stringify({ cwd: dir, prompt: 'oi' }), encoding: 'utf8' });
@@ -112,4 +112,14 @@ test('remover guarda a copia antiga se a configuracao mudou depois', () => {
   rodar(dir, '--remover');
   assert.equal(JSON.parse(ler(dir, 'settings.json')).model, 'sonnet');
   assert.equal(ler(dir, 'settings.json.antes-do-pacotao'), '{"model":"opus"}');
+});
+
+test('content-principles: guarda a do dono e so remove a que veio daqui', () => {
+  const dir = nova();
+  const skill = join(dir, 'skills', 'content-principles');
+  mkdirSync(skill, { recursive: true });
+  writeFileSync(join(skill, 'SKILL.md'), 'minha');
+  assert.match(rodar(dir).stdout, /Mantive a sua skills.content-principles/);
+  rodar(dir, '--remover');
+  assert.equal(ler(dir, 'skills/content-principles/SKILL.md'), 'minha');
 });

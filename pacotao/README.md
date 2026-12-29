@@ -18,9 +18,11 @@ O que passou nos nossos testes, pronto para levar a outro computador. Não tem d
 | `skills/i-have-adhd` | Resposta curta e direta. Liga com `/i-have-adhd` | Mais fácil de ler, mas esquece alguns avisos |
 | `skills/grill-me` | Questiona seu plano antes de gastar. Peça "me questiona" | Aprovada. Só texto |
 | `skills/impeccable` | Guia de design para site e tela | Aprovada. Só texto, sem o programa do autor. Só ligou sozinha depois de virar regra no `TRAVAS.md`: 2 de 2 |
+| `skills/whatsapp-clientes` | Mensagem para cliente: avaliação, indicação, chamar cliente antigo | Nota 8,2 contra 7,0 sem ela, com 2 empresas inventadas. Empatou com a ECC gastando menos da metade |
+| `content-principles` (baixada do autor) | Roteiro de vídeo curto e legenda | Nota 8,0 contra 7,0 sem ela, com 2 empresas inventadas. Empatou com a ECC gastando um quarto |
 | Biblioteca ECC (`../ecc-leve`) | Mais de 450 guias, consultados só quando precisa | Sem citar o nome: 0 de 2 no começo, 2 de 2 depois de virar regra no `TRAVAS.md` |
 
-Tudo entra com o mesmo comando. As skills ligam sozinhas quando o pedido combina, menos a `i-have-adhd`.
+Tudo entra com o mesmo comando. As skills ligam sozinhas quando o pedido combina, menos a `i-have-adhd`. As duas novas (roteiro e WhatsApp) ligaram em 4 de 4 pedidos comuns, sem citar o nome.
 
 O pacote inteiro foi testado junto 2 vezes, com uma empresa inventada: anotou, lembrou e conferiu nas duas.
 
@@ -39,7 +41,7 @@ Depois confira, em uma conversa nova no terminal:
 
 O passo 1 é importante: a instalação foi testada em uma máquina de nuvem, que não carrega regras pessoais. Lá só deu para ver a trava funcionando.
 
-Ele baixa a biblioteca ECC do autor (cerca de 100 MB, precisa de Git e internet). Se falhar, o resto fica instalado e ele avisa. Para não baixar: `node instalar.mjs --sem-ecc`. Os 3 hooks opcionais do ECC não ligam sozinhos.
+Ele baixa a biblioteca ECC do autor (cerca de 100 MB, precisa de Git e internet). Se falhar, o resto fica instalado e ele avisa. Também baixa a `content-principles`, porque o autor não declara licença e por isso ela não é copiada aqui. Para não baixar nenhuma das duas: `node instalar.mjs --sem-ecc`. Os 3 hooks opcionais do ECC não ligam sozinhos.
 
 O instalador mantém a configuração que você já tem e guarda uma cópia com o final `.antes-do-pacotao`. Rode de novo para atualizar. Para desfazer: `node instalar.mjs --remover`. Ele apaga tudo o que instalou, inclusive a biblioteca ECC se foi ele que baixou. Ficam só as regras que você mudou no `TRAVAS.md` e, se sua configuração mudou nesse meio tempo, a cópia antiga.
 
@@ -112,4 +114,4 @@ São testes pequenos: servem de pista, não de prova.
 
 ## Créditos
 
-`i-have-adhd` é de ayghri, sob licença MIT. `grill-me` é de Matt Pocock, sob licença MIT. `impeccable` é de Paul Bakaus, sob licença Apache 2.0. O texto dos dois está sem alteração em `guide.md` e `reference`; o `SKILL.md` é nosso. As licenças estão na pasta de cada uma.
+`i-have-adhd` é de ayghri, sob licença MIT. `grill-me` é de Matt Pocock, sob licença MIT. `impeccable` é de Paul Bakaus, sob licença Apache 2.0. O texto dos dois está sem alteração em `guide.md` e `reference`; o `SKILL.md` é nosso. `whatsapp-clientes` é a `sms` de Corey Haines, sob licença MIT, também sem alteração em `guide.md` e `references`. As licenças estão na pasta de cada uma. `content-principles` é de Remy Gaskell.
