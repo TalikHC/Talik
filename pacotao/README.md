@@ -16,8 +16,11 @@ O que passou nos nossos testes, pronto para levar a outro computador. Não tem d
 | `github/verificar.yml` | Roda os mesmos testes no GitHub a cada envio | Ligado neste repositório |
 | `agents/conferente.md` | Um segundo Claude confere o texto | Rodou sozinho em 4 de 4 pedidos |
 | `skills/i-have-adhd` | Resposta curta e direta. Liga com `/i-have-adhd` | Mais fácil de ler, mas esquece alguns avisos |
+| `skills/grill-me` | Questiona seu plano antes de gastar. Peça "me questiona" | Aprovada. Só texto |
+| `skills/impeccable` | Guia de design para site e tela | Aprovada. Só texto, sem o programa do autor. Só ligou sozinha depois de virar regra no `TRAVAS.md`: 2 de 2 |
+| Biblioteca ECC (`../ecc-leve`) | Mais de 450 guias, consultados só quando precisa | Ver o README de lá |
 
-Também aprovadas e baixadas do autor na hora da instalação: `grill-me` (mattpocock/skills) e `impeccable` (pbakaus/impeccable), só a parte de texto.
+Tudo entra com o mesmo comando. As skills ligam sozinhas quando o pedido combina, menos a `i-have-adhd`.
 
 O pacote inteiro foi testado junto 2 vezes, com uma empresa inventada: anotou, lembrou e conferiu nas duas.
 
@@ -35,6 +38,8 @@ Depois confira, em uma conversa nova no terminal:
 2. Peça para criar um arquivo qualquer. A resposta tem que ter "Conferido:".
 
 O passo 1 é importante: a instalação foi testada em uma máquina de nuvem, que não carrega regras pessoais. Lá só deu para ver a trava funcionando.
+
+Ele baixa a biblioteca ECC do autor (cerca de 100 MB, precisa de Git e internet). Se falhar, o resto fica instalado e ele avisa. Para não baixar: `node instalar.mjs --sem-ecc`. Os 3 hooks opcionais do ECC não ligam sozinhos.
 
 O instalador mantém a configuração que você já tem e guarda uma cópia com o final `.antes-do-pacotao`. Rode de novo para atualizar. Para desfazer: `node instalar.mjs --remover`.
 
@@ -107,4 +112,4 @@ São testes pequenos: servem de pista, não de prova.
 
 ## Créditos
 
-`i-have-adhd` é de ayghri, sob licença MIT. A licença está na pasta dela.
+`i-have-adhd` é de ayghri, sob licença MIT. `grill-me` é de Matt Pocock, sob licença MIT. `impeccable` é de Paul Bakaus, sob licença Apache 2.0. O texto dos dois está sem alteração em `guide.md` e `reference`; o `SKILL.md` é nosso. As licenças estão na pasta de cada uma.

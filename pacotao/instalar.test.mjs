@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const instalador = fileURLToPath(new URL('instalar.mjs', import.meta.url));
 const nova = () => mkdtempSync(join(tmpdir(), 'claude config '));
 const rodar = (dir, ...args) =>
-  spawnSync(process.execPath, [instalador, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: dir } });
+  spawnSync(process.execPath, [instalador, ...(args.length ? args : ['--sem-ecc'])], { encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: dir } });
 const ler = (dir, nome) => readFileSync(join(dir, nome), 'utf8');
 
 test('instala do zero e a trava instalada funciona', () => {
@@ -18,6 +18,7 @@ test('instala do zero e a trava instalada funciona', () => {
   assert.equal(ler(dir, 'CLAUDE.md'), '@pacotao/CLAUDE.md\n');
   assert.ok(existsSync(join(dir, 'agents', 'conferente.md')));
   assert.ok(existsSync(join(dir, 'skills', 'i-have-adhd', 'SKILL.md')));
+  for (const s of ['grill-me', 'impeccable']) for (const f of ['SKILL.md', 'guide.md', 'LICENSE']) assert.ok(existsSync(join(dir, 'skills', s, f)), `${s}/${f}`);
   assert.match(ler(dir, 'TRAVAS.md'), /quer que eu pare/);
   const lembrar = JSON.parse(ler(dir, 'settings.json')).hooks.UserPromptSubmit[0].hooks[0];
   const l = spawnSync(lembrar.command, lembrar.args, { input: JSON.stringify({ cwd: dir, prompt: 'oi' }), encoding: 'utf8' });
@@ -69,4 +70,25 @@ test('nao passa por cima de um agente de mesmo nome', () => {
   writeFileSync(join(dir, 'agents', 'conferente.md'), 'meu agente');
   assert.equal(rodar(dir).status, 1);
   assert.equal(ler(dir, 'agents/conferente.md'), 'meu agente');
+});
+
+test('mantem uma skill de mesmo nome que ja era do dono, tambem ao remover', () => {
+  const dir = nova();
+  mkdirSync(join(dir, 'skills', 'grill-me'), { recursive: true });
+  writeFileSync(join(dir, 'skills', 'grill-me', 'SKILL.md'), 'minha');
+  assert.match(rodar(dir).stdout, /Mantive a sua skills.grill-me/);
+  rodar(dir);
+  assert.equal(ler(dir, 'skills/grill-me/SKILL.md'), 'minha');
+  rodar(dir, '--remover');
+  assert.equal(ler(dir, 'skills/grill-me/SKILL.md'), 'minha');
+  assert.ok(!existsSync(join(dir, 'skills', 'impeccable')));
+});
+
+test('atualiza uma instalacao antiga, de antes da lista', () => {
+  const dir = nova();
+  rodar(dir);
+  rmSync(join(dir, 'pacotao', 'instalados.json'));
+  rmSync(join(dir, 'skills', 'grill-me'), { recursive: true });
+  assert.equal(rodar(dir).status, 0);
+  assert.ok(existsSync(join(dir, 'skills', 'grill-me', 'guide.md')));
 });
