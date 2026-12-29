@@ -12,7 +12,12 @@ const claude = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 const pasta = join(claude, 'pacotao');
 const config = join(claude, 'settings.json');
 const memoria = join(claude, 'CLAUDE.md');
-const trava = join(pasta, 'trava.mjs').replaceAll('\\', '/');
+const caminho = (nome) => join(pasta, nome).replaceAll('\\', '/');
+const HOOKS = {
+  UserPromptSubmit: { args: [caminho('lembrar.mjs')], timeout: 30 },
+  Stop: { args: [caminho('trava.mjs')], timeout: 600, statusMessage: 'Conferindo antes de entregar...' },
+};
+const travas = join(claude, 'TRAVAS.md'); // as regras sao do dono: atualizar nao passa por cima
 const IMPORTA = '@pacotao/CLAUDE.md';
 const EXTRAS = [['agents', 'conferente.md'], ['skills', 'i-have-adhd']];
 
@@ -45,11 +50,14 @@ function salvar(arquivo, texto) {
 // Tira so a nossa trava; os outros hooks ficam como estao.
 function semTrava(original) {
   const { hooks = {}, ...resto } = original;
-  const stop = (hooks.Stop ?? [])
-    .map((g) => ({ ...g, hooks: (g.hooks ?? []).filter((h) => !h.args?.includes(trava)) }))
-    .filter((g) => g.hooks.length);
-  const { Stop: _, ...outros } = hooks;
-  const novos = stop.length ? { ...outros, Stop: stop } : outros;
+  const novos = { ...hooks };
+  for (const [evento, { args }] of Object.entries(HOOKS)) {
+    if (!hooks[evento]) continue;
+    novos[evento] = hooks[evento]
+      .map((g) => ({ ...g, hooks: (g.hooks ?? []).filter((h) => !h.args?.includes(args[0])) }))
+      .filter((g) => g.hooks.length);
+    if (!novos[evento].length) delete novos[evento];
+  }
   return Object.keys(novos).length ? { ...resto, hooks: novos } : resto;
 }
 
@@ -59,6 +67,7 @@ const json = (d) => JSON.stringify(d, null, 2) + '\n';
 if (opcoes.includes('--remover')) {
   if (existsSync(config)) salvar(config, json(semTrava(dados)));
   if (existsSync(memoria)) salvar(memoria, semImporta ? `${semImporta}\n` : '');
+  if (ler(travas) === ler(join(aqui, 'TRAVAS.md'))) rmSync(travas, { force: true });
   rmSync(pasta, { recursive: true, force: true });
   for (const extra of EXTRAS) rmSync(join(claude, ...extra), { recursive: true, force: true });
   console.log('Pacotao removido. O resto da sua configuracao ficou como estava.');
@@ -69,15 +78,16 @@ if (opcoes.includes('--remover')) {
     if (conflito) sair(`${conflito} ja existe. Nada foi alterado; renomeie e rode de novo.`);
   }
   mkdirSync(pasta, { recursive: true });
-  for (const nome of ['trava.mjs', 'juiz.mjs', 'verificar.mjs']) copyFileSync(join(aqui, 'hooks', nome), join(pasta, nome));
+  for (const nome of ['trava.mjs', 'juiz.mjs', 'verificar.mjs', 'regras.mjs', 'lembrar.mjs']) copyFileSync(join(aqui, 'hooks', nome), join(pasta, nome));
   copyFileSync(join(aqui, 'CLAUDE.md'), join(pasta, 'CLAUDE.md'));
+  if (!existsSync(travas)) copyFileSync(join(aqui, 'TRAVAS.md'), travas);
   for (const extra of EXTRAS) cpSync(join(aqui, ...extra), join(claude, ...extra), { recursive: true });
 
   const novo = semTrava(dados);
   novo.hooks ??= {};
-  (novo.hooks.Stop ??= []).push({
-    hooks: [{ type: 'command', command: 'node', args: [trava], timeout: 600, statusMessage: 'Conferindo antes de entregar...' }],
-  });
+  for (const [evento, dadosHook] of Object.entries(HOOKS)) {
+    (novo.hooks[evento] ??= []).push({ hooks: [{ type: 'command', command: 'node', ...dadosHook }] });
+  }
   salvar(config, json(novo));
   salvar(memoria, `${semImporta ? `${semImporta}\n\n` : ''}${IMPORTA}\n`);
   console.log(`Pronto: pacotao instalado em ${claude}. Abra uma conversa nova no Claude Code para valer.`);

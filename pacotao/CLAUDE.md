@@ -12,6 +12,7 @@ O dono fala por voz: a mensagem pode vir bagunçada, repetida ou com palavra tro
 ## Memória
 No começo de toda conversa, leia MEMORIA.md, se existir.
 Antes de cada resposta final, confira a mensagem do dono: ela tem decisão, preferência, regra ou algo que deu errado? Se tiver, isso é um pedido permanente para gravar: escreva em MEMORIA.md antes de responder, uma linha por item, com data, o que foi decidido e o motivo. Não pergunte se deve gravar. Se algo mudou, corrija a linha antiga. Nunca grave senha nem dado bancário.
+Regra sobre como você deve trabalhar vai também para o TRAVAS.md, uma linha: é ele que a trava relembra em toda mensagem e cobra em toda resposta. O lembrete mostra o caminho do arquivo. Não ponha ali dado de cliente.
 Termine com "Anotado: " e os itens gravados.
 
 ## Ficha

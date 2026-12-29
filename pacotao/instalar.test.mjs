@@ -18,6 +18,10 @@ test('instala do zero e a trava instalada funciona', () => {
   assert.equal(ler(dir, 'CLAUDE.md'), '@pacotao/CLAUDE.md\n');
   assert.ok(existsSync(join(dir, 'agents', 'conferente.md')));
   assert.ok(existsSync(join(dir, 'skills', 'i-have-adhd', 'SKILL.md')));
+  assert.match(ler(dir, 'TRAVAS.md'), /quer que eu pare/);
+  const lembrar = JSON.parse(ler(dir, 'settings.json')).hooks.UserPromptSubmit[0].hooks[0];
+  const l = spawnSync(lembrar.command, lembrar.args, { input: JSON.stringify({ cwd: dir, prompt: 'oi' }), encoding: 'utf8' });
+  assert.match(JSON.parse(l.stdout).hookSpecificOutput.additionalContext, /quer que eu pare/);
   const { command, args } = JSON.parse(ler(dir, 'settings.json')).hooks.Stop[0].hooks[0];
   const r = spawnSync(command, args, { input: JSON.stringify({ session_id: 'x', cwd: dir, last_assistant_message: 'oi' }), encoding: 'utf8' });
   assert.equal(JSON.parse(r.stdout).decision, 'block');
@@ -39,7 +43,16 @@ test('mantem o que ja existia, nao duplica, e remover devolve tudo', () => {
   assert.equal(rodar(dir, '--remover').status, 0);
   assert.deepEqual(JSON.parse(ler(dir, 'settings.json')), config);
   assert.equal(ler(dir, 'CLAUDE.md'), 'Minha regra\n');
-  assert.ok(!existsSync(join(dir, 'pacotao')) && !existsSync(join(dir, 'agents', 'conferente.md')));
+  assert.ok(!existsSync(join(dir, 'pacotao')) && !existsSync(join(dir, 'agents', 'conferente.md')) && !existsSync(join(dir, 'TRAVAS.md')));
+});
+
+test('atualizar e remover preservam as regras que o dono escreveu', () => {
+  const dir = nova();
+  rodar(dir);
+  writeFileSync(join(dir, 'TRAVAS.md'), '- minha regra\n');
+  rodar(dir);
+  rodar(dir, '--remover');
+  assert.equal(ler(dir, 'TRAVAS.md'), '- minha regra\n');
 });
 
 test('com settings.json quebrado, nao altera nada', () => {

@@ -12,6 +12,7 @@ O que passou nos nossos testes, pronto para levar a outro computador. Não tem d
 | `CLAUDE.md`, decisão | Analisa por três lados e refaz as contas | Nota 9,0, contra 8,0 da pergunta comum |
 | `CLAUDE.md`, autocobrança | Relê o pedido, pesquisa, justifica, testa e refaz o que ficou fraco | Ver a trava, abaixo |
 | `hooks/trava.mjs` | Não deixa o Claude encerrar com teste falhando, sem revisão ou com revisão mal feita | Com um Claude de verdade, em 2 rodadas: barrou um erro de conta, que ele corrigiu, e cobrou o "Conferido:" que faltava |
+| `TRAVAS.md` | Suas regras, uma por linha. São relembradas em toda mensagem e cobradas pelo juiz em toda resposta | Ver "Suas regras viram trava", abaixo |
 | `github/verificar.yml` | Roda os mesmos testes no GitHub a cada envio | Ligado neste repositório |
 | `agents/conferente.md` | Um segundo Claude confere o texto | Rodou sozinho em 4 de 4 pedidos |
 | `skills/i-have-adhd` | Resposta curta e direta. Liga com `/i-have-adhd` | Mais fácil de ler, mas esquece alguns avisos |
@@ -49,6 +50,7 @@ Serve para as conversas na nuvem, que não leem a configuração do seu computad
 1. Leia o que já existe na pasta do projeto, principalmente `CLAUDE.md`.
 2. Junte as regras deste `CLAUDE.md` com as de lá. Não apague as antigas.
 3. Copie `agents`, `skills` e `hooks` para a pasta `.claude` do projeto. O arquivo `hooks/trava.test.mjs` não precisa ir.
+   O `TRAVAS.md` vai para a raiz do projeto, não para `.claude`: ali o Claude Code barra a edição e a regra nova não entra.
 4. Junte o `settings.json` deste pacote com o `.claude/settings.json` do projeto, sem apagar o que já existe. A trava precisa do Node.js 18 ou mais novo.
 5. Se o projeto estiver no GitHub, copie `github/verificar.yml` para `.github/workflows/verificar.yml`.
 6. Escreva a `FICHA.md` da empresa. Não publique essa ficha nem a `MEMORIA.md` em repositório aberto.
@@ -61,6 +63,19 @@ Toda vez que o Claude quer encerrar, ela faz três coisas:
 1. Se ele editou arquivo ou rodou comando, roda os testes do projeto. Se falharem, ele volta e corrige, até 3 vezes. Depois disso, a trava avisa você e solta.
 2. Em toda mensagem, se a resposta não tem "Conferido:", manda ele se revisar, uma vez.
 3. Em toda mensagem, um segundo Claude (o juiz) confere se o trabalho e a revisão foram bem feitos. Ele vê só o pedido, o que foi feito de verdade e a resposta. Se reprovar, o primeiro refaz, até 2 vezes. Se continuar ruim, a trava avisa você.
+
+### Suas regras viram trava
+
+Mande gravar uma regra e ela vira uma linha no `TRAVAS.md` (no computador: `~/.claude/TRAVAS.md`). Daí em diante, sem configurar nada:
+
+1. `hooks/lembrar.mjs` mostra todas as regras ao Claude a cada mensagem. Se o trabalho anterior foi cortado no meio, ele também avisa.
+2. O juiz reprova a resposta que quebrar uma regra e manda refazer.
+
+No computador, o Claude Code pode pedir sua permissão para gravar a regra, porque a pasta `.claude` é protegida. Aprove, senão ela não entra.
+
+Atualizar o pacotão não apaga suas regras. Um corte feito pelo botão de parar ou pelo assistente de voz não pode ser impedido: o Claude Code não deixa. A trava só ajuda a retomar.
+
+Para trocar de sistema: roda em Windows, Mac e Linux com Node.js. Em outra IA, as regras são texto comum e vão junto, mas alguém precisa ligar os ganchos de lá: chame `trava.mjs` com `{"pedido", "acoes", "last_assistant_message"}` na entrada e troque o juiz em `PACOTAO_JUIZ_COMANDO`.
 
 No teste do juiz, ele acertou 6 de 6: aprovou 3 respostas boas e reprovou uma conta errada, um teste que não foi feito e uma tarefa pela metade.
 

@@ -141,3 +141,41 @@ test('verificar.mjs sai com erro quando algo falha', () => {
   assert.equal(sair(FALHA).status, 1);
   assert.match(sair().stdout, /Nenhum teste encontrado/);
 });
+
+test('juiz recebe as regras do pacotao e as do projeto', () => {
+  const p = projeto(PASSA);
+  writeFileSync(join(p, 'TRAVAS.md'), '# titulo\n- Sempre falar em libras.\n');
+  rodar(p, [], { last_assistant_message: 'Conferido: ok' });
+  const recebido = readFileSync(join(p, 'recebido'), 'utf8');
+  for (const r of ['- Sempre falar em libras.', 'quer que eu pare']) assert.ok(recebido.includes(r), r);
+});
+
+function lembrar(linhas, prompt) {
+  const p = projeto();
+  const transcript_path = join(p, 't.jsonl');
+  writeFileSync(transcript_path, linhas.map((l) => JSON.stringify(l)).join('\n'));
+  const { PACOTAO_JUIZ: _, ...env } = process.env;
+  const r = spawnSync(process.execPath, [arquivo('lembrar.mjs')], { input: JSON.stringify({ cwd: p, prompt, transcript_path }), encoding: 'utf8', env: { ...env, CLAUDE_PROJECT_DIR: p } });
+  return JSON.parse(r.stdout).hookSpecificOutput.additionalContext;
+}
+const fala = (type, text) => ({ type, message: { content: [{ type: 'text', text }] } });
+
+test('lembra as regras em toda mensagem e so avisa interrupcao quando houve', () => {
+  const corte = fala('user', '[Request interrupted by user for tool use]');
+  assert.match(lembrar([], 'oi'), /quer que eu pare/);
+  assert.doesNotMatch(lembrar([fala('user', 'oi')], 'oi'), /interrompido/);
+  assert.match(lembrar([fala('assistant', 'x'), corte], 'oi'), /interrompido/);
+  assert.match(lembrar([corte, fala('user', 'oi')], 'oi'), /interrompido/);
+  assert.doesNotMatch(lembrar([corte, fala('user', 'a'), fala('assistant', 'b')], 'oi'), /interrompido/);
+});
+
+test('funciona fora do Claude Code: pedido direto e outro juiz', () => {
+  const p = projeto(PASSA);
+  const { PACOTAO_JUIZ: _, ...env } = process.env;
+  const r = spawnSync(process.execPath, [arquivo('trava.mjs')], {
+    input: JSON.stringify({ session_id: 'outro', cwd: p, pedido: 'meu pedido', last_assistant_message: 'Conferido: ok' }),
+    encoding: 'utf8', env: { ...env, CLAUDE_PROJECT_DIR: p, PACOTAO_JUIZ_COMANDO: `"${process.execPath}" "${claudeFalso(p, RUIM)}"` },
+  });
+  assert.equal(JSON.parse(r.stdout).decision, 'block');
+  assert.match(readFileSync(join(p, 'recebido'), 'utf8'), /meu pedido/);
+});

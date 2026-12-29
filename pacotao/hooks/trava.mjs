@@ -1,12 +1,14 @@
 // Trava do Claude Code (evento Stop). Toda vez que o Claude quer encerrar:
 //   1. se ele mexeu no projeto, roda os testes; se falharem, manda corrigir;
 //   2. se a resposta nao diz "Conferido:", manda se revisar (uma vez por mensagem);
-//   3. um segundo Claude julga se a revisao foi bem feita; se reprovar, manda refazer.
+//   3. um segundo Claude julga a revisao e as regras do TRAVAS.md; se reprovar, manda refazer.
+// Outro sistema pode chamar esta trava com {"pedido", "acoes", "last_assistant_message"} na entrada.
 // Um erro da propria trava nunca prende a conversa, mas sempre aparece para a pessoa.
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cortar, julgar } from './juiz.mjs';
+import { regras } from './regras.mjs';
 import { verificar } from './verificar.mjs';
 
 const MAX_TESTES = 3;
@@ -67,7 +69,9 @@ function principal() {
   if (entrada.background_tasks?.some((t) => ['subagent', 'workflow'].includes(t.type))) return;
 
   const continuando = entrada.stop_hook_active === true;
-  const turno = lerTurno(entrada.transcript_path);
+  const turno = entrada.pedido
+    ? { antes: [], pedido: [String(entrada.pedido)], acoes: (entrada.acoes ?? []).map(String), usadas: entrada.acoes?.length ? ['Bash'] : [] }
+    : lerTurno(entrada.transcript_path);
   const arquivo = join(tmpdir(), `trava-${String(entrada.session_id).replace(/[^\w-]/g, '')}.json`);
   if (!continuando) rmSync(arquivo, { force: true });
   const conta = existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, 'utf8')) : { testes: 0, juiz: 0 };
@@ -98,7 +102,7 @@ function principal() {
 
   let veredito;
   try {
-    veredito = julgar({ ...turno, resposta });
+    veredito = julgar({ ...turno, resposta, regras: regras(process.env.CLAUDE_PROJECT_DIR || entrada.cwd) });
   } catch (erro) {
     responder({ systemMessage: `Juiz: NAO avaliou esta resposta (${erro.message}).` });
     return;
