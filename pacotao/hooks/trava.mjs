@@ -1,6 +1,6 @@
 // Trava do Claude Code (evento Stop). Quando o Claude quer encerrar:
 //   1. se ele mexeu no projeto, roda os testes; se falharem, manda corrigir;
-//   2. se o trabalho foi grande e a resposta nao diz "Conferido:", manda se revisar (uma vez).
+//   2. se a resposta nao diz "Conferido:", manda se revisar. Vale para toda mensagem, uma vez em cada.
 // Um erro da propria trava nunca prende a conversa.
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,7 @@ const REVISAO = `Antes de encerrar, faca a autocobranca:
 1. Releia o pedido do dono. A entrega resolve tudo o que foi pedido? Procure erros e casos esquecidos.
 2. Prove: teste ou confira na fonte o que ainda nao foi testado.
 3. Corrija o que estiver fraco.
-Depois entregue a resposta final completa, com o porque da escolha e uma linha "Conferido: " dizendo o que foi testado, o resultado e o ponto mais fraco. Se nao deu para testar, escreva "Nao conferido: " e o motivo. Nunca diga que testou o que nao testou.`;
+Depois entregue a resposta final completa, com o porque da escolha, se houve escolha, e uma linha "Conferido: " dizendo o que foi testado ou conferido, o resultado e o ponto mais fraco. Em conversa simples, basta uma linha curta. Se nao deu para testar, escreva "Nao conferido: " e o motivo. Nunca diga que testou o que nao testou.`;
 
 // Ferramentas usadas desde a ultima mensagem da pessoa.
 function ferramentasDoTurno(arquivo) {
@@ -66,8 +66,7 @@ function principal() {
   }
 
   const resposta = String(entrada.last_assistant_message ?? '');
-  const grande = usadas.some((n) => EDITORES.includes(n)) || usadas.length >= 5 || resposta.length > 1500;
-  if (!continuando && grande && !/conferido\W{0,4}:/i.test(resposta)) responder({ decision: 'block', reason: REVISAO });
+  if (!continuando && !/conferido\W{0,4}:/i.test(resposta)) responder({ decision: 'block', reason: REVISAO });
 }
 
 try {

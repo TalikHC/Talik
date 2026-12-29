@@ -59,11 +59,12 @@ Serve para as conversas na nuvem, que não leem a configuração do seu computad
 Toda vez que o Claude quer encerrar, ela faz duas coisas:
 
 1. Se ele editou arquivo ou rodou comando, roda os testes do projeto. Se falharem, ele volta e corrige, até 3 vezes. Depois disso, a trava avisa você e solta.
-2. Se o trabalho foi grande e a resposta não tem "Conferido:", manda ele se revisar, uma vez.
+2. Em toda mensagem, se a resposta não tem "Conferido:", manda ele se revisar, uma vez.
 
 Ela acha sozinha os testes de Node (`npm test`) e de Python (`pytest`). Para outros casos, escreva os comandos em `.claude/verificar.txt`, um por linha.
 
 Limites:
+- Quando ele esquece o "Conferido:", a revisão é uma rodada a mais: demora e gasta um pouco mais.
 - Sem testes no projeto, só a segunda parte funciona.
 - Ela cobra a linha "Conferido:", mas não sabe se o que está escrito é verdade.
 - Se um teste já estava quebrado antes do pedido, o Claude também vai tentar corrigir.

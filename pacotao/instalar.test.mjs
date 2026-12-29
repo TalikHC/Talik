@@ -19,7 +19,7 @@ test('instala do zero e a trava instalada funciona', () => {
   assert.ok(existsSync(join(dir, 'agents', 'conferente.md')));
   assert.ok(existsSync(join(dir, 'skills', 'i-have-adhd', 'SKILL.md')));
   const { command, args } = JSON.parse(ler(dir, 'settings.json')).hooks.Stop[0].hooks[0];
-  const r = spawnSync(command, args, { input: JSON.stringify({ session_id: 'x', cwd: dir, last_assistant_message: 'a'.repeat(2000) }), encoding: 'utf8' });
+  const r = spawnSync(command, args, { input: JSON.stringify({ session_id: 'x', cwd: dir, last_assistant_message: 'oi' }), encoding: 'utf8' });
   assert.equal(JSON.parse(r.stdout).decision, 'block');
 });
 

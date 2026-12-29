@@ -40,7 +40,11 @@ function rodar(pasta, ferramentas, extra = {}) {
 const PASSA = 'node -e "process.exit(0)"';
 const FALHA = 'node -e "console.log(\'quebrou aqui\'); process.exit(1)"';
 
-test('conversa simples passa direto, sem rodar testes', () => assert.equal(rodar(projeto(FALHA), []), null));
+test('toda mensagem e cobrada, ate conversa simples, sem rodar os testes', () => {
+  const p = projeto(FALHA);
+  assert.match(rodar(p, []).reason, /autocobranca/);
+  assert.equal(rodar(p, [], { last_assistant_message: 'Oi! Conferido: nada a testar' }), null);
+});
 
 test('teste falhando bloqueia e mostra o erro', () => {
   const r = rodar(projeto(FALHA), ['Edit'], { last_assistant_message: 'Conferido: tudo certo' });
@@ -64,9 +68,6 @@ test('trabalho sem "Conferido:" pede revisao uma vez so', () => {
   assert.match(rodar(p, ['Edit']).reason, /autocobranca/);
   assert.equal(rodar(p, ['Edit'], { stop_hook_active: true }), null);
 });
-
-test('resposta longa sem "Conferido:" tambem pede revisao', () =>
-  assert.equal(rodar(projeto(), [], { last_assistant_message: 'a'.repeat(1600) }).decision, 'block'));
 
 test('aceita Conferido, com ou sem negrito, e Nao conferido', () => {
   for (const m of ['Conferido: ok', '**Conferido:** ok', '**Conferido**: ok', 'Não conferido: sem acesso']) {
