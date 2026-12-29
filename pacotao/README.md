@@ -17,8 +17,8 @@ O que passou nos nossos testes, pronto para levar a outro computador. Não tem d
 | `agents/conferente.md` | Um segundo Claude confere o texto | Rodou sozinho em 4 de 4 pedidos |
 | `skills/i-have-adhd` | Resposta curta e direta. Liga com `/i-have-adhd` | Mais fácil de ler, mas esquece alguns avisos |
 | `skills/grill-me` | Questiona seu plano antes de gastar. Peça "me questiona" | Aprovada. Só texto |
-| `skills/impeccable` | Guia de design para site e tela | Aprovada. Só texto, sem o programa do autor. Só ligou sozinha depois de virar regra no `TRAVAS.md`: 2 de 2 |
-| `skills/whatsapp-clientes` | Mensagem para cliente: avaliação, indicação, chamar cliente antigo | Nota 8,2 contra 7,0 sem ela, com 2 empresas inventadas. Empatou com a ECC gastando menos da metade |
+| `skills/impeccable` | Guia de design para site e tela | Aprovada. Só texto, sem o programa do autor. Em 2 rodadas de site: 8,1, contra 7,5 da UI UX Pro Max e 6,1 sem skill. Só ligou sozinha depois de virar regra no `TRAVAS.md`: 2 de 2 |
+| `skills/whatsapp-clientes` | Mensagem para cliente: avaliação, indicação, chamar cliente antigo | Nota 8,3 contra 7,0 sem ela, com 2 empresas inventadas, já nesta versão com as nossas regras. Empatou com a ECC gastando menos da metade |
 | `content-principles` (baixada do autor) | Roteiro de vídeo curto e legenda | Nota 8,0 contra 7,0 sem ela, com 2 empresas inventadas. Empatou com a ECC gastando um quarto |
 | Biblioteca ECC (`../ecc-leve`) | Mais de 450 guias, consultados só quando precisa | Sem citar o nome: 0 de 2 no começo, 2 de 2 depois de virar regra no `TRAVAS.md` |
 
