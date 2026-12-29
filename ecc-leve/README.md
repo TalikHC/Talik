@@ -43,6 +43,8 @@ Mesma tarefa em todos: corrigir um arquivo com falhas de segurança.
 | Plugin completo, hooks desligados | ~40 mil | US$ 0,49 | 67 s |
 | Plugin completo com hooks | ~40 mil | US$ 0,83 | 125 s |
 
+Todas corrigiram as 11 falhas, menos a rodada com os 3 hooks: ela corrigiu 10 e deixou o login sem limite de tentativas. Os hooks não apareceram nessa tarefa, então deve ser variação normal entre rodadas.
+
 Foi uma rodada de cada, com um arquivo pequeno: serve como pista, não como prova. Vale repetir com um projeto de verdade.
 
 ## Créditos
