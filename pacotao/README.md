@@ -7,6 +7,7 @@ O que passou nos nossos testes, pronto para levar a outro computador. Não tem d
 | Peça | O que faz | O que o teste mostrou |
 |---|---|---|
 | `CLAUDE.md`, memória | Anota decisões em `MEMORIA.md` e lê na conversa seguinte | 18 de 18 lembranças, em 3 rodadas |
+| `CLAUDE.md`, pedido falado | Melhora sozinho o pedido e pergunta só o que falta, até 3 perguntas | Perguntou nos 2 pedidos grandes e foi direto nos 2 simples |
 | `CLAUDE.md`, ficha | Lê `FICHA.md` antes de escrever sobre a empresa | Sem ficha, 7 a 8 erros. Com ficha, nenhum |
 | `CLAUDE.md`, decisão | Analisa por três lados e refaz as contas | Nota 9,0, contra 8,0 da pergunta comum |
 | `agents/conferente.md` | Um segundo Claude confere o texto | Rodou sozinho em 4 de 4 pedidos |
