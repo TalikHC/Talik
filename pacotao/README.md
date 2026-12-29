@@ -93,7 +93,7 @@ Limites:
 - Quando ele esquece o "Conferido:", a revisão é uma rodada a mais: demora e gasta um pouco mais.
 - Sem testes no projeto, só a segunda parte funciona.
 - O juiz também é um Claude e pode errar, para os dois lados. Ele não pesquisa na internet: confere com o que está na conversa.
-- O juiz roda em toda mensagem: soma alguns segundos e gasta do seu plano. Ele usa o modelo Sonnet; para trocar, defina `PACOTAO_JUIZ_MODELO`.
+- Toda mensagem gasta mais, até as simples: as regras vão junto e o juiz roda. Medido com "quanto é 15% de 80?" em conversa nova, 3 vezes: cerca de 40% a mais (US$ 0,096 contra 0,068, custo estimado) e 4 s em vez de 1 s. Trabalho maior também consulta a ECC e as skills. Ele usa o modelo Sonnet; para trocar, defina `PACOTAO_JUIZ_MODELO`.
 - Se um teste já estava quebrado antes do pedido, o Claude também vai tentar corrigir.
 - Teste passando prova só o que o teste cobre.
 - O GitHub marca em vermelho, mas só impede juntar o código se você exigir essa verificação nas regras do branch.
