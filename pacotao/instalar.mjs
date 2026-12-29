@@ -3,7 +3,7 @@
 //   node instalar.mjs --sem-ecc  idem, sem baixar a biblioteca ECC (cerca de 100 MB)
 //   node instalar.mjs --remover  tira tudo o que este instalador colocou
 // Mantem o que ja existe em ~/.claude e guarda copia dos arquivos que altera.
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -26,6 +26,8 @@ const ANTIGOS = ['agents/conferente.md', 'skills/i-have-adhd']; // vinham antes 
 const EXTRAS = [...ANTIGOS, 'skills/grill-me', 'skills/impeccable'];
 const lista = join(pasta, 'instalados.json'); // o que foi colocado por este instalador
 const ECC = 'skills/ecc-library';
+const BIBLIOTECA = '.ecc-library'; // na lista so quando foi baixada por aqui
+const pastaEcc = join(homedir(), BIBLIOTECA);
 const instalarEcc = (...args) => spawnSync(process.execPath, [join(aqui, '..', 'ecc-leve', 'instalar.mjs'), ...args], { stdio: 'inherit' }).status === 0;
 
 function sair(texto) {
@@ -74,12 +76,25 @@ const semImporta = ler(memoria).split(/\r?\n/).filter((l) => l.trim() !== IMPORT
 const json = (d) => JSON.stringify(d, null, 2) + '\n';
 
 if (opcoes.includes('--remover')) {
-  if (existsSync(config)) salvar(config, json(semTrava(dados)));
-  if (existsSync(memoria)) salvar(memoria, semImporta ? `${semImporta}\n` : '');
+  const limpo = semTrava(dados);
+  if (existsSync(config)) writeFileSync(config, json(limpo));
+  if (existsSync(memoria)) writeFileSync(memoria, semImporta ? `${semImporta}\n` : '');
+  // Apaga o que so existia por causa do pacotao. A copia de antes fica se ainda for diferente do arquivo atual.
+  if (!semImporta && !existsSync(`${memoria}.antes-do-pacotao`)) rmSync(memoria, { force: true });
+  if (!Object.keys(limpo).length && !existsSync(`${config}.antes-do-pacotao`)) rmSync(config, { force: true });
+  const igual = (a, b) => a.trim().replace(/\r/g, '') === b.trim();
+  if (igual(ler(`${memoria}.antes-do-pacotao`), ler(memoria))) rmSync(`${memoria}.antes-do-pacotao`, { force: true });
+  try {
+    if (JSON.stringify(JSON.parse(ler(`${config}.antes-do-pacotao`))) === JSON.stringify(limpo)) rmSync(`${config}.antes-do-pacotao`);
+  } catch {
+    // sem copia, ou copia ilegivel: deixa como esta
+  }
   if (ler(travas) === ler(join(aqui, 'TRAVAS.md'))) rmSync(travas, { force: true });
   if (nossos.includes(ECC)) instalarEcc('--remover');
+  if (nossos.includes(BIBLIOTECA)) rmSync(pastaEcc, { recursive: true, force: true });
   for (const extra of nossos.filter((n) => EXTRAS.includes(n))) rmSync(join(claude, extra), { recursive: true, force: true });
   rmSync(pasta, { recursive: true, force: true });
+  for (const p of ['agents', 'skills']) if (existsSync(join(claude, p)) && !readdirSync(join(claude, p)).length) rmdirSync(join(claude, p));
   console.log('Pacotao removido. O resto da sua configuracao ficou como estava.');
 } else {
   // Nao passa por cima de um agente ou skill de mesmo nome que nao veio daqui.
@@ -93,7 +108,7 @@ if (opcoes.includes('--remover')) {
   copyFileSync(join(aqui, 'CLAUDE.md'), join(pasta, 'CLAUDE.md'));
   if (!existsSync(travas)) copyFileSync(join(aqui, 'TRAVAS.md'), travas);
   for (const extra of instalar) cpSync(join(aqui, extra), join(claude, extra), { recursive: true });
-  writeFileSync(lista, json([...instalar, ...(nossos.includes(ECC) ? [ECC] : [])]));
+  writeFileSync(lista, json([...instalar, ...[ECC, BIBLIOTECA].filter((n) => nossos.includes(n))]));
 
   const novo = semTrava(dados);
   novo.hooks ??= {};
@@ -106,7 +121,8 @@ if (opcoes.includes('--remover')) {
   if (eccAlheio) {
     console.log('Mantive a sua biblioteca ECC, que ja existia.');
   } else if (!opcoes.includes('--sem-ecc')) {
-    if (instalarEcc()) writeFileSync(lista, json([...instalar, ECC]));
+    const baixou = nossos.includes(BIBLIOTECA) || !existsSync(pastaEcc);
+    if (instalarEcc()) writeFileSync(lista, json([...instalar, ECC, ...(baixou ? [BIBLIOTECA] : [])]));
     else console.log('ATENCAO: a biblioteca ECC nao foi instalada. O resto esta pronto; para tentar de novo, rode este comando outra vez.');
   }
   console.log(`Pronto: pacotao instalado em ${claude}. Abra uma conversa nova no Claude Code para valer.`);

@@ -18,7 +18,7 @@ O que passou nos nossos testes, pronto para levar a outro computador. Não tem d
 | `skills/i-have-adhd` | Resposta curta e direta. Liga com `/i-have-adhd` | Mais fácil de ler, mas esquece alguns avisos |
 | `skills/grill-me` | Questiona seu plano antes de gastar. Peça "me questiona" | Aprovada. Só texto |
 | `skills/impeccable` | Guia de design para site e tela | Aprovada. Só texto, sem o programa do autor. Só ligou sozinha depois de virar regra no `TRAVAS.md`: 2 de 2 |
-| Biblioteca ECC (`../ecc-leve`) | Mais de 450 guias, consultados só quando precisa | Ver o README de lá |
+| Biblioteca ECC (`../ecc-leve`) | Mais de 450 guias, consultados só quando precisa | Sem citar o nome: 0 de 2 no começo, 2 de 2 depois de virar regra no `TRAVAS.md` |
 
 Tudo entra com o mesmo comando. As skills ligam sozinhas quando o pedido combina, menos a `i-have-adhd`.
 
@@ -41,7 +41,7 @@ O passo 1 é importante: a instalação foi testada em uma máquina de nuvem, qu
 
 Ele baixa a biblioteca ECC do autor (cerca de 100 MB, precisa de Git e internet). Se falhar, o resto fica instalado e ele avisa. Para não baixar: `node instalar.mjs --sem-ecc`. Os 3 hooks opcionais do ECC não ligam sozinhos.
 
-O instalador mantém a configuração que você já tem e guarda uma cópia com o final `.antes-do-pacotao`. Rode de novo para atualizar. Para desfazer: `node instalar.mjs --remover`.
+O instalador mantém a configuração que você já tem e guarda uma cópia com o final `.antes-do-pacotao`. Rode de novo para atualizar. Para desfazer: `node instalar.mjs --remover`. Ele apaga tudo o que instalou, inclusive a biblioteca ECC se foi ele que baixou. Ficam só as regras que você mudou no `TRAVAS.md` e, se sua configuração mudou nesse meio tempo, a cópia antiga.
 
 A trava roda os testes do projeto em que o Claude estiver trabalhando. Em projeto baixado de desconhecido, olhe os testes antes.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -91,4 +91,25 @@ test('atualiza uma instalacao antiga, de antes da lista', () => {
   rmSync(join(dir, 'skills', 'grill-me'), { recursive: true });
   assert.equal(rodar(dir).status, 0);
   assert.ok(existsSync(join(dir, 'skills', 'grill-me', 'guide.md')));
+});
+
+test('remover deixa a pasta exatamente como estava', () => {
+  for (const antes of [{}, { 'settings.json': '{\n  "model": "opus"\n}\n' }, { 'CLAUDE.md': 'Minha regra\n' }]) {
+    const dir = nova();
+    for (const [nome, texto] of Object.entries(antes)) writeFileSync(join(dir, nome), texto);
+    rodar(dir);
+    rodar(dir);
+    assert.equal(rodar(dir, '--remover').status, 0);
+    assert.deepEqual(Object.fromEntries(readdirSync(dir).map((n) => [n, ler(dir, n)])), antes);
+  }
+});
+
+test('remover guarda a copia antiga se a configuracao mudou depois', () => {
+  const dir = nova();
+  writeFileSync(join(dir, 'settings.json'), '{"model":"opus"}');
+  rodar(dir);
+  writeFileSync(join(dir, 'settings.json'), ler(dir, 'settings.json').replace('opus', 'sonnet'));
+  rodar(dir, '--remover');
+  assert.equal(JSON.parse(ler(dir, 'settings.json')).model, 'sonnet');
+  assert.equal(ler(dir, 'settings.json.antes-do-pacotao'), '{"model":"opus"}');
 });
