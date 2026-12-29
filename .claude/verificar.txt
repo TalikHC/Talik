@@ -5,3 +5,4 @@ node --check ecc-leve/ecc-hook.mjs
 node --check pacotao/instalar.mjs
 node --check pacotao/hooks/juiz.mjs
 node --check pacotao/hooks/lembrar.mjs
+node --check pacotao/hooks/porteiro.mjs

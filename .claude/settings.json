@@ -28,6 +28,20 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/pacotao/hooks/porteiro.mjs"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
     ]
   }
 }

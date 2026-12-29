@@ -29,7 +29,7 @@ test('instala do zero e a trava instalada funciona', () => {
 
 test('mantem o que ja existia, nao duplica, e remover devolve tudo', () => {
   const dir = nova();
-  const config = { model: 'opus', hooks: { Stop: [{ hooks: [{ type: 'command', command: 'meu' }] }], PreToolUse: [] } };
+  const config = { model: 'opus', hooks: { Stop: [{ hooks: [{ type: 'command', command: 'meu' }] }], PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'outro' }] }] } };
   writeFileSync(join(dir, 'settings.json'), JSON.stringify(config));
   writeFileSync(join(dir, 'CLAUDE.md'), 'Minha regra\n');
   rodar(dir);

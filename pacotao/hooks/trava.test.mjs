@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { motivo } from './porteiro.mjs';
 import { comandos } from './verificar.mjs';
 
 const arquivo = (nome) => fileURLToPath(new URL(nome, import.meta.url));
@@ -178,4 +179,12 @@ test('funciona fora do Claude Code: pedido direto e outro juiz', () => {
   });
   assert.equal(JSON.parse(r.stdout).decision, 'block');
   assert.match(readFileSync(join(p, 'recebido'), 'utf8'), /meu pedido/);
+});
+
+test('porteiro pede ok antes de apagar, enviar, publicar ou pagar', () => {
+  const bash = (command) => motivo('Bash', { command });
+  for (const c of ['rm -rf fotos', 'cd x && rm a.txt', 'rm -rf /tmp/a ~/b', 'rm /tmp/../etc/x', 'git push --force origin a', 'git reset --hard', 'npm publish', 'vercel --prod', 'find . -name "*.jpg" -delete']) assert.ok(bash(c), c);
+  for (const c of ['ls', 'npm test', 'git push -u origin a', 'rm -rf /tmp/teste', 'git rm --cached a 2>/dev/null; echo form', 'echo confirm ok']) assert.ok(c.startsWith('git rm') || !bash(c), c);
+  for (const n of ['mcp__gmail__send_message', 'mcp__gmail__trash_thread', 'mcp__shopify__publish-digital-product', 'mcp__qb__qbo_sales_send_invoice']) assert.ok(motivo(n), n);
+  for (const n of ['mcp__gmail__search_threads', 'mcp__gmail__create_draft', 'mcp__x__get_payment', 'Read', 'SendMessage']) assert.ok(!motivo(n), n);
 });

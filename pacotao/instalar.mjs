@@ -15,6 +15,7 @@ const memoria = join(claude, 'CLAUDE.md');
 const caminho = (nome) => join(pasta, nome).replaceAll('\\', '/');
 const HOOKS = {
   UserPromptSubmit: { args: [caminho('lembrar.mjs')], timeout: 30 },
+  PreToolUse: { args: [caminho('porteiro.mjs')], timeout: 30 },
   Stop: { args: [caminho('trava.mjs')], timeout: 600, statusMessage: 'Conferindo antes de entregar...' },
 };
 const travas = join(claude, 'TRAVAS.md'); // as regras sao do dono: atualizar nao passa por cima
@@ -78,7 +79,7 @@ if (opcoes.includes('--remover')) {
     if (conflito) sair(`${conflito} ja existe. Nada foi alterado; renomeie e rode de novo.`);
   }
   mkdirSync(pasta, { recursive: true });
-  for (const nome of ['trava.mjs', 'juiz.mjs', 'verificar.mjs', 'regras.mjs', 'lembrar.mjs']) copyFileSync(join(aqui, 'hooks', nome), join(pasta, nome));
+  for (const nome of ['trava.mjs', 'juiz.mjs', 'verificar.mjs', 'regras.mjs', 'lembrar.mjs', 'porteiro.mjs']) copyFileSync(join(aqui, 'hooks', nome), join(pasta, nome));
   copyFileSync(join(aqui, 'CLAUDE.md'), join(pasta, 'CLAUDE.md'));
   if (!existsSync(travas)) copyFileSync(join(aqui, 'TRAVAS.md'), travas);
   for (const extra of EXTRAS) cpSync(join(aqui, ...extra), join(claude, ...extra), { recursive: true });

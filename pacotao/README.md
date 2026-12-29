@@ -69,7 +69,10 @@ Toda vez que o Claude quer encerrar, ela faz três coisas:
 Mande gravar uma regra e ela vira uma linha no `TRAVAS.md` (no computador: `~/.claude/TRAVAS.md`). Daí em diante, sem configurar nada:
 
 1. `hooks/lembrar.mjs` mostra todas as regras ao Claude a cada mensagem. Se o trabalho anterior foi cortado no meio, ele também avisa.
-2. O juiz reprova a resposta que quebrar uma regra e manda refazer.
+2. O juiz lê a resposta depois de escrita. Se ela quebrou uma regra, manda refazer. Você pode chegar a ver a versão errada.
+3. `hooks/porteiro.mjs` age antes: para apagar, enviar, publicar ou pagar, abre um pedido de ok na tela. Reconhece os comandos e conectores comuns, não todos. O `git push` normal passa direto.
+
+Onde a regra vale: em `~/.claude/TRAVAS.md`, em todos os projetos daquele computador. No `TRAVAS.md` de um projeto, só nele, e some se a pasta for apagada sem estar salva no GitHub. A nuvem só lê a do projeto.
 
 No computador, o Claude Code pode pedir sua permissão para gravar a regra, porque a pasta `.claude` é protegida. Aprove, senão ela não entra.
 
