@@ -1,0 +1,4 @@
+# Comandos que precisam passar antes de o Claude encerrar e no GitHub Actions.
+node --test
+node --check ecc-leve/instalar.mjs
+node --check ecc-leve/ecc-hook.mjs

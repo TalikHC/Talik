@@ -24,3 +24,8 @@ Antes de entregar qualquer resposta ou trabalho que não seja trivial:
    ponto mais fraco dela.
 5. **Refaça o que estiver fraco.** Se a avaliação apontar algo raso ou
    duvidoso, aprofunde e corrija antes de entregar, em vez de só avisar.
+
+Termine todo trabalho não trivial com "Conferido: ", o que foi testado, o
+resultado e o ponto mais fraco; ou "Não conferido: " e o motivo. A trava em
+`pacotao/hooks/trava.mjs` cobra essa linha e roda os testes de
+`.claude/verificar.txt`. Nunca apague, pule ou afrouxe um teste para passar.
