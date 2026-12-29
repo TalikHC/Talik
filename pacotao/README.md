@@ -11,7 +11,7 @@ O que passou nos nossos testes, pronto para levar a outro computador. Não tem d
 | `CLAUDE.md`, ficha | Lê `FICHA.md` antes de escrever sobre a empresa | Sem ficha, 7 a 8 erros. Com ficha, nenhum |
 | `CLAUDE.md`, decisão | Analisa por três lados e refaz as contas | Nota 9,0, contra 8,0 da pergunta comum |
 | `CLAUDE.md`, autocobrança | Relê o pedido, pesquisa, justifica, testa e refaz o que ficou fraco | Ver a trava, abaixo |
-| `hooks/trava.mjs` | Não deixa o Claude encerrar com teste falhando ou sem dizer "Conferido:" | Com um Claude de verdade, em 1 rodada: barrou um erro de conta e ele corrigiu sem mexer no teste |
+| `hooks/trava.mjs` | Não deixa o Claude encerrar com teste falhando ou sem dizer "Conferido:" | Com um Claude de verdade, em 2 rodadas: barrou um erro de conta, que ele corrigiu, e cobrou o "Conferido:" que faltava |
 | `github/verificar.yml` | Roda os mesmos testes no GitHub a cada envio | Ligado neste repositório |
 | `agents/conferente.md` | Um segundo Claude confere o texto | Rodou sozinho em 4 de 4 pedidos |
 | `skills/i-have-adhd` | Resposta curta e direta. Liga com `/i-have-adhd` | Mais fácil de ler, mas esquece alguns avisos |
@@ -20,11 +20,35 @@ Também aprovadas e baixadas do autor na hora da instalação: `grill-me` (mattp
 
 O pacote inteiro foi testado junto 2 vezes, com uma empresa inventada: anotou, lembrou e conferiu nas duas.
 
-## Como colocar em um projeto
+## Instalar no computador (recomendado)
+
+Vale para todos os projetos do Claude Code nesse computador. Precisa de Claude Code e Node.js 18 ou mais novo. Dentro desta pasta, rode:
+
+```
+node instalar.mjs
+```
+
+Depois confira, em uma conversa nova no terminal:
+
+1. Digite `/context all`. Em "Memory files" tem que aparecer `pacotao/CLAUDE.md`.
+2. Peça para criar um arquivo qualquer. A resposta tem que ter "Conferido:".
+
+O passo 1 é importante: a instalação foi testada em uma máquina de nuvem, que não carrega regras pessoais. Lá só deu para ver a trava funcionando.
+
+O instalador mantém a configuração que você já tem e guarda uma cópia com o final `.antes-do-pacotao`. Rode de novo para atualizar. Para desfazer: `node instalar.mjs --remover`.
+
+A trava roda os testes do projeto em que o Claude estiver trabalhando. Em projeto baixado de desconhecido, olhe os testes antes.
+
+Com o pacotão no computador, não coloque a trava também dentro do projeto, senão ela roda duas vezes. No GitHub, use só o passo 5 abaixo, junto com o arquivo `hooks/verificar.mjs`.
+
+## Colocar em um projeto só
+
+Serve para as conversas na nuvem, que não leem a configuração do seu computador.
+
 
 1. Leia o que já existe na pasta do projeto, principalmente `CLAUDE.md`.
 2. Junte as regras deste `CLAUDE.md` com as de lá. Não apague as antigas.
-3. Copie `agents`, `skills` e `hooks` para a pasta `.claude` do projeto. O arquivo `trava.test.mjs` não precisa ir.
+3. Copie `agents`, `skills` e `hooks` para a pasta `.claude` do projeto. O arquivo `hooks/trava.test.mjs` não precisa ir.
 4. Junte o `settings.json` deste pacote com o `.claude/settings.json` do projeto, sem apagar o que já existe. A trava precisa do Node.js 18 ou mais novo.
 5. Se o projeto estiver no GitHub, copie `github/verificar.yml` para `.github/workflows/verificar.yml`.
 6. Escreva a `FICHA.md` da empresa. Não publique essa ficha nem a `MEMORIA.md` em repositório aberto.
